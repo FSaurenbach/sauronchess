@@ -27,11 +27,17 @@ class Wizard : Scene() {
     private val corners = RectCorners(10)
     private lateinit var onlinePlayButton: RoundRect
     private lateinit var offlinePlayButton: RoundRect
+    private lateinit var slotBackground: RoundRect
+
     private fun updateColors() {
         for (rr in slots) {
             rr.roundRect.color = if (Game.currentSlot == rr.number) Colors.GREEN else Colors.RED
 
         }
+    }
+
+    private fun updateOnlinePlayButtonColors() {
+        onlinePlayButton.color = if (Game.onlinePlay) Colors.GREEN else Colors.RED
     }
 
     override suspend fun SContainer.sceneMain() {
@@ -45,18 +51,31 @@ class Wizard : Scene() {
         offlinePlayButton.onClick {
             changeScene(true)
         }
-        text("Play Offline", 40, ThemeColors.whiteModeBlack).addTo(offlinePlayButton).centerOn(offlinePlayButton)
+        text("Play locally", 40, ThemeColors.whiteModeBlack).addTo(offlinePlayButton).centerOn(offlinePlayButton)
+
+        val positioner = roundRect(Size(250, 150), corners).apply {
+            centerOnStage()
+            visible = false
+        }
+        slotBackground = roundRect(Size(DisplayConfig.screenWidth - 50, 150), corners) {
+            centerXOnStage()
+            alignBottomToTopOf(positioner, 30)
+            visible = false
+        }
 
         whiteQueen = roundRect(backgroundSize, corners, ThemeColors.whiteModeWhite).apply {
             centerYOnStage()
             positionX(DisplayConfig.screenWidth / 3)
+            alignLeftToLeftOf(positioner, 10)
             addChild(Image(Images.whiteQueen!!).centerOn(this))
             onClick { changeScene(true) }
             visible = false
         }.addTo(this)
+
         blackQueen = roundRect(backgroundSize, corners, ThemeColors.whiteModeWhite).apply {
             centerYOnStage()
-            positionX(DisplayConfig.screenWidth / 3 + DisplayConfig.screenWidth / 3)
+
+            alignRightToRightOf(positioner, 10)
             addChild(Image(Images.blackQueen!!).centerOn(this))
             onClick { changeScene(false) }
             visible = false
@@ -64,30 +83,19 @@ class Wizard : Scene() {
 
 
         onlinePlayButton = roundRect(backgroundSize, corners).apply { color = Colors.RED }
-
-
-
         text("Play\nOnline", 30).zIndex(5).centerOn(onlinePlayButton)
 
         if (UserSettings.autoOnlineMode) {
-            onlinePlayButton.color = Colors.GREEN
             Game.onlinePlay = true
+            updateOnlinePlayButtonColors()
             updateOnline()
         }
 
         onlinePlayButton.onClick {
-            if (onlinePlayButton.color == Colors.GREEN) {
-                onlinePlayButton.color = Colors.RED
-                Game.onlinePlay = false
-                removeSlots()
-            } else {
-                onlinePlayButton.color = Colors.GREEN
-                Game.onlinePlay = true
-                updateOnline()
-            }
+            Game.onlinePlay = !Game.onlinePlay
+            updateOnlinePlayButtonColors()
+            if (Game.onlinePlay) updateOnline() else removeSlots()
         }
-
-
     }
 
     private fun removeSlots() {
@@ -109,28 +117,30 @@ class Wizard : Scene() {
             } catch (e: Throwable) {
                 Game.onlinePlay = false
                 println("Server offline, disabling online play: $e")
-                onlinePlayButton.color = Colors.RED
-                whiteQueen.visible = false
-                blackQueen.visible = false
-                offlinePlayButton.visible = true
                 removeSlots()
             }
         }.invokeOnCompletion {
-
+            updateOnlinePlayButtonColors()
             whiteQueen.visible = Game.onlinePlay
             blackQueen.visible = Game.onlinePlay
             offlinePlayButton.visible = !Game.onlinePlay
             if (Game.onlinePlay) {
-                for (integer in 0..maxSlots) {
+                for (integer in 1..maxSlots) {
                     Slot(RoundRect(backgroundSize, corners), integer).apply {
                         addTo(this@updateOnline)
+                        val padding = ((slotBackground.width - maxSlots * width)) / (maxSlots + 1)
+                        println(padding)
+                        if (slots.size != 0) {
+                            alignLeftToRightOf(slots.last(), padding)
+                        } else {
+                            alignLeftToLeftOf(slotBackground, padding)
+                        }
+                        centerYOn(slotBackground)
                         addTo(slots)
-                        positionX((DisplayConfig.screenWidth / 5) * integer)
-                        positionY(DisplayConfig.screenHeight / 4)
                         zIndex(5)
-                        updateColors()
                     }
                 }
+                updateColors()
                 for (slot in slots) {
                     slot.onClick {
                         Game.currentSlot = slot.number

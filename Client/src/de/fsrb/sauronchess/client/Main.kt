@@ -48,7 +48,7 @@ object Game {
     var chessClockContainer: ChessClockContainer? = null
     var firstMove = true
     var userIsWhite = true
-    var currentSlot = 0
+    var currentSlot = 1
     var onlinePlay = false
     var activeCell: Cell? = null
 
@@ -68,7 +68,7 @@ object Game {
         circles.clear()
         whiteCircles.clear()
         userIsWhite = true
-        currentSlot = 0
+        currentSlot = 1
         onlinePlay = false
         chessClock = null
         chessClockContainer = null
