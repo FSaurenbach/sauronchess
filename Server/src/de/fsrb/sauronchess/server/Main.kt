@@ -163,7 +163,7 @@ suspend fun httpHandler(request: HttpServer.Request) {
         println("i want slot no: $no")
         val slot = slots[no]
         val map: Map<String, Int?> = mapOf(
-            "id" to slot.id, "player1" to slot.whitePlayer?.id, "player2" to slot.blackPlayer?.id
+            "slotID" to slot.id, "player1" to slot.whitePlayer?.id, "player2" to slot.blackPlayer?.id
         )
         request.end(map.toJson())
 
