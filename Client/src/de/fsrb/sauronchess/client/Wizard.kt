@@ -134,12 +134,12 @@ class Wizard : Scene() {
                     }
                 }
                 for (slot in slots) {
-                    updateSlots()
                     slot.onClick {
                         Game.currentSlot = slot.number
                         updateSlots()
                     }
                 }
+                updateSlots()
             }
         }
     }
