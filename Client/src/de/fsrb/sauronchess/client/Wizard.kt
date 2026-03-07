@@ -21,8 +21,6 @@ class Wizard : Scene() {
 
     private var maxSlots = 4
     private var slots: MutableList<Slot> = mutableListOf()
-    private var whiteFree = true
-    private var blackFree = true
     private lateinit var whiteQueen: RoundRect
     private lateinit var blackQueen: RoundRect
     private val backgroundSize = Size(100, 100)
@@ -149,18 +147,10 @@ class Wizard : Scene() {
         launch {
             val response = HttpClient().endpoint("http$protocolSecurity://$serverAddress:$serverPort")
                 .request(Http.Method.GET, ("get_slot" + Game.currentSlot))
-            val map: Map<String, *> = response.decode().fromJson() as Map<String, *>
+            val map: Map<*, *> = response.decode().fromJson() as Map<*, *>
             println("Slot map (Slot: ${Game.currentSlot}): $map")
-            whiteQueen.visible = true
-            blackQueen.visible = true
-            if (map["player1"] != null) {
-                println("player1 is already used " + map["player1"])
-                whiteFree = false; whiteQueen.visible = false
-            }
-            if (map["player2"] != null) {
-                println("player2 is already used " + map["player2"])
-                blackFree = false; blackQueen.visible = false
-            }
+            whiteQueen.visible = map["player1"] == null
+            blackQueen.visible = map["player2"] == null
         }
     }
 
